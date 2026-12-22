@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>출석 체크</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="centered-page">
+    <main class="container narrow">
+        <header class="page-header">
+            <h1>출석 체크</h1>
+            {% if event_id %}
+            <p class="subtitle">이벤트: <strong>{{ event_id }}</strong></p>
+            {% endif %}
+        </header>
+
+        <section class="card">
+            {% if success %}
+                <div class="alert success">
+                    <strong>{{ success }}</strong>
+                    <p class="meta">참가자: {{ record.attendee }}</p>
+                    <p class="meta">체크인 시각(UTC): {{ record.checked_in_at }}</p>
+                </div>
+                <a class="button-link secondary" href="/">관리 화면으로 이동</a>
+            {% elif error %}
+                <div class="alert error">
+                    <strong>{{ error }}</strong>
+                </div>
+                {% if event_id and exp is defined %}
+                <form method="POST" action="/checkin">
+                    <input type="hidden" name="event_id" value="{{ event_id }}">
+                    <input type="hidden" name="exp" value="{{ exp }}">
+                    <input type="hidden" name="sig" value="{{ sig }}">
+                    <label class="field">
+                        <span>이름 또는 학번/ID</span>
+                        <input type="text" name="attendee" placeholder="예: 홍길동 (20260001)" maxlength="100" required autofocus>
+                    </label>
+                    <button type="submit">다시 출석 체크</button>
+                </form>
+                {% else %}
+                <a class="button-link secondary" href="/">관리 화면으로 이동</a>
+                {% endif %}
+            {% else %}
+                <form method="POST" action="/checkin">
+                    <input type="hidden" name="event_id" value="{{ event_id }}">
+                    <input type="hidden" name="exp" value="{{ exp }}">
+                    <input type="hidden" name="sig" value="{{ sig }}">
+                    <label class="field">
+                        <span>이름 또는 학번/ID</span>
+                        <input type="text" name="attendee" placeholder="예: 홍길동 (20260001)" maxlength="100" required autofocus>
+                    </label>
+                    <button type="submit">출석 체크 완료</button>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

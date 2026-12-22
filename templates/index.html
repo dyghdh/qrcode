@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,21 +7,52 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-    <div class="container">
-        <h1>QR 출석 체크 시스템</h1>
-        <div id="qr-code-section">
+    <main class="container">
+        <header class="page-header">
+            <h1>QR 출석 체크 시스템</h1>
+            <p class="subtitle">이벤트별 QR 코드를 발급하고 실시간 출석 현황을 관리합니다.</p>
+        </header>
+
+        <section class="card" id="qr-code-section">
             <h2>QR 코드 생성</h2>
-            <input type="text" id="event-id" placeholder="이벤트 ID 입력">
-            <button onclick="generateQRCode()">QR 코드 생성</button>
-            <div id="qr-code"></div>
-            <a id="download-link" style="display: none;">QR 코드 다운로드</a>
-        </div>
-        <div id="attendance-section">
-            <h2>출석 현황</h2>
-            <button onclick="fetchAttendance()">출석 데이터 가져오기</button>
-            <ul id="attendance-list"></ul>
-        </div>
-    </div>
+            <form id="qr-form">
+                <label class="field">
+                    <span>이벤트 ID</span>
+                    <input type="text" id="event-id" placeholder="예: seminar-2026-01" maxlength="100" required>
+                </label>
+                <label class="field">
+                    <span>유효시간 (분, 0 = 만료 없음)</span>
+                    <input type="number" id="ttl-minutes" value="0" min="0" max="43200">
+                </label>
+                <button type="submit">QR 코드 생성</button>
+            </form>
+            <p id="qr-feedback" class="feedback" role="status" aria-live="polite"></p>
+            <div id="qr-code" class="qr-preview"></div>
+            <div id="qr-actions" class="actions" hidden>
+                <a id="download-link" class="button-link">PNG 다운로드</a>
+                <a id="checkin-link" class="button-link secondary" target="_blank" rel="noopener">체크인 페이지 열기</a>
+            </div>
+        </section>
+
+        <section class="card" id="attendance-section">
+            <div class="section-header">
+                <h2>출석 현황 <span id="attendance-count" class="badge">0</span></h2>
+                <div class="inline-actions">
+                    <button type="button" id="refresh-btn" class="secondary">새로고침</button>
+                    <a id="export-link" class="button-link secondary" href="/attendance/export">CSV 다운로드</a>
+                </div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" id="filter-event-id" placeholder="이벤트 ID 필터 (비우면 전체)">
+                <button type="button" id="filter-btn">조회</button>
+            </div>
+
+            <div id="events-summary" class="chips"></div>
+            <p id="attendance-feedback" class="feedback" role="status" aria-live="polite"></p>
+            <ul id="attendance-list" class="attendance-list"></ul>
+        </section>
+    </main>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
